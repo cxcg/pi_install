@@ -2,26 +2,35 @@
 
 一键安装 [Pi](https://pi.dev) CLI 及常用插件配置（Linux / macOS / WSL / Termux）。
 
+---
+
 ## 一键安装
 
-**默认安装（核心精简组合 `core`）：**
+**1. 默认安装（核心精简组合 `core`，5 个插件）：**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash
 ```
 
-**按档位安装 / 同步全局 `AGENTS.md`：**
+**2. 完整安装 + 同步全局 `AGENTS.md`（`full`，10 个插件）：**
 
 ```bash
-# 安装完整插件组合，并同步全局子 Agent 规范到 ~/.pi/agent/AGENTS.md
 curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash -s -- --profile full --sync-agents
 ```
 
-**仅演练不实际执行（Dry Run）：**
+**3. 仅更新/补装插件（跳过 Pi 本体安装）：**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash -s -- --skip-pi
+```
+
+**4. 仅演练不实际执行（Dry Run）：**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash -s -- --dry-run
 ```
+
+---
 
 ## 脚本参数
 
@@ -29,40 +38,70 @@ curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | b
 | :--- | :--- |
 | `--profile <core\|full>` | 选择插件清单（默认：`core`） |
 | `--skip-pi` | 跳过 Pi 本体安装/更新，仅安装插件 |
-| `--sync-agents` | 同步 `templates/AGENTS.md` 到 `~/.pi/agent/AGENTS.md`（若已存在会自动备份） |
+| `--sync-agents` | 同步 `templates/AGENTS.md` 到 `~/.pi/agent/AGENTS.md`（原文件存在时自动备份） |
 | `--dry-run` | 仅打印将执行的命令，不实际安装 |
 | `-h`, `--help` | 显示帮助信息 |
 
-## 插件清单
+---
 
-* **`profiles/core.txt`（默认）**
-  * `npm:pi-subagents` — 子 Agent 调度与编排
-  * `npm:pi-rtk-optimizer` — 终端输出压缩，节省上下文
-  * `npm:pi-web-access` — 联网搜索、网页与 PDF 抓取
-  * `npm:pi-powerline-footer` — 底部状态栏（上下文占比 / Git / 速率）
-  * `npm:@juicesharp/rpiv-todo` — 常驻任务列表
-* **`profiles/full.txt`**
-  * 包含 `core.txt` 全部插件，并追加 `pi-mcp-adapter`、`pi-lens`、`@ff-labs/pi-fff`、`@juicesharp/rpiv-ask-user-question`、`pi-memory`
+## 安装的插件条目与功能详解
+
+Pi 默认仅内置 `read`、`write`、`edit`、`bash` 四个基础工具。本仓库将常用扩展分为 `core`（默认精简版）和 `full`（完整进阶版）两档，按需安装。
+
+### 一、核心精简组合（`profiles/core.txt`，默认安装）
+
+适合日常主力开发，兼顾子 Agent 隔离、上下文压缩、联网查询与界面状态可视化，轻量且启动快。
+
+| 插件条目（安装名） | 类别 | 核心功能说明 |
+| :--- | :--- | :--- |
+| **`npm:pi-subagents`** | 子 Agent 调度 | 补齐子 Agent 委派与多 Agent 编排能力。可将查日志、看显存、跨文件检索等高噪声只读任务下放给轻量模型子 Agent，与高阶主 Agent 隔离上下文；可配合 `--sync-agents` 同步全局分工规范。 |
+| **`npm:pi-rtk-optimizer`** | 省 Token / 压输出 | 自动压缩冗长的终端命令输出和工具返回内容（如构建日志、测试刷屏、大段命令回显），避免单次命令快速撑爆上下文窗口，降低 token 消耗。 |
+| **`npm:pi-web-access`** | 联网与文档抓取 | 为 Pi 补齐联网搜索、网页正文抓取与 PDF 内容提取能力，方便直接查询最新文档、依赖变更日志或线上报错信息。 |
+| **`npm:pi-powerline-footer`** | 状态栏增强 | 替换默认底部栏为信息更丰富的 Powerline 风格状态栏，实时展示上下文窗口占用率、当前 Git 分支、模型与输出速率等关键指标，便于把控对话长度与成本。 |
+| **`npm:@juicesharp/rpiv-todo`** | 任务管理组件 | 在界面底部挂载常驻任务列表小组件，直观跟踪多步骤拆解任务的执行进度与完成状态，适合中长程开发与排错任务。 |
+
+### 二、完整进阶组合（`profiles/full.txt`，追加安装）
+
+包含 `core.txt` 的全部 5 个核心插件，并额外安装以下 5 个进阶扩展（共 10 个），适合大型代码库、重度 MCP 工具链和跨会话长期项目。
+
+| 插件条目（安装名） | 类别 | 核心功能说明 |
+| :--- | :--- | :--- |
+| **`npm:pi-mcp-adapter`** | MCP 工具桥接 | 通过单个轻量代理按需加载外部 MCP（Model Context Protocol）服务与工具，避免启动时一次性把所有 MCP 工具定义塞进提示词而白白吃掉大量上下文。 |
+| **`npm:pi-lens`** | 代码静态检查 | 接入 LSP（语言服务器）、linter 和类型检查，在模型编辑代码时提供实时语法/类型诊断反馈，减少低级编译错误和反复试错轮次。 |
+| **`npm:@ff-labs/pi-fff`** | 极速模糊检索 | 提供高性能的模糊文件定位与跨文件文本检索能力，在文件数量庞大的代码仓库中比常规目录遍历和检索更快、更省上下文。 |
+| **`npm:@juicesharp/rpiv-ask-user-question`** | 交互式澄清 | 当需求存在歧义或存在多种实现方案时，让模型弹出结构化交互提问让用户确认，而不是自行猜测后直接改代码返工。 |
+| **`npm:pi-memory`** | 长期记忆 | 提供跨会话的长期语义记忆存储与检索能力，可沉淀项目约定、历史排错结论与个人偏好，避免每次开新会话重复交代背景。 |
+
+---
+
+## 插件清单管理
+
+* 插件清单独立存放在 `profiles/core.txt` 和 `profiles/full.txt`，每行一个 `pi install` 支持的包名（支持 `#` 注释）。
+* 如需锁定某个插件版本，可直接将清单中的条目改为 `npm:<包名>@<版本号>`（例如 `npm:pi-subagents@0.90.0`），无需修改 `install.sh`。
+
+---
 
 ## 目录结构
 
 ```text
 pi_install/
-├── README.md              # 使用说明与参数文档
+├── README.md              # 使用说明、参数文档与插件功能详解
 ├── install.sh             # 主安装脚本
 ├── profiles/
-│   ├── core.txt           # 默认精简插件清单
-│   └── full.txt           # 完整插件清单
+│   ├── core.txt           # 默认精简插件清单（5 个核心插件）
+│   └── full.txt           # 完整进阶插件清单（10 个插件）
 └── templates/
-    └── AGENTS.md          # 全局子 Agent 职责与边界模板
+    └── AGENTS.md          # 全局子 Agent 职责与只读边界模板
 ```
+
+---
 
 ## 安装后初始化
 
 ```bash
 pi
-# 在 Pi 中执行：
+# 在 Pi 交互界面中执行：
 # /login              配置模型认证
-# /reload             重载扩展
-# /subagents-doctor   检查子 Agent 状态
+# /reload             热重载已安装的扩展
+# /subagents-doctor   检查子 Agent 运行环境与配置状态
 ```
