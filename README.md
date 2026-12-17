@@ -12,7 +12,7 @@
 curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash
 ```
 
-**2. 完整安装 + 同步全局 `AGENTS.md`（`full`，10 个插件）：**
+**2. 完整安装 + 同步全局 `AGENTS.md`（`full`，11 个插件）：**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash -s -- --profile full --sync-agents
@@ -62,7 +62,7 @@ Pi 默认仅内置 `read`、`write`、`edit`、`bash` 四个基础工具。本�
 
 ### 二、完整进阶组合（`profiles/full.txt`，追加安装）
 
-包含 `core.txt` 的全部 5 个核心插件，并额外安装以下 5 个进阶扩展（共 10 个），适合大型代码库、重度 MCP 工具链和跨会话长期项目。
+包含 `core.txt` 的全部 5 个核心插件，并额外安装以下 6 个进阶扩展（共 11 个），适合大型代码库、重度 MCP 工具链、跨会话长期项目与界面美化需求。
 
 | 插件条目（安装名） | 类别 | 核心功能说明 |
 | :--- | :--- | :--- |
@@ -71,6 +71,7 @@ Pi 默认仅内置 `read`、`write`、`edit`、`bash` 四个基础工具。本�
 | **`npm:@ff-labs/pi-fff`** | 极速模糊检索 | 提供高性能的模糊文件定位与跨文件文本检索能力，在文件数量庞大的代码仓库中比常规目录遍历和检索更快、更省上下文。 |
 | **`npm:@juicesharp/rpiv-ask-user-question`** | 交互式澄清 | 当需求存在歧义或存在多种实现方案时，让模型弹出结构化交互提问让用户确认，而不是自行猜测后直接改代码返工。 |
 | **`npm:pi-memory`** | 长期记忆 | 提供跨会话的长期语义记忆存储与检索能力，可沉淀项目约定、历史排错结论与个人偏好，避免每次开新会话重复交代背景。 |
+| **`npm:amp-themes`** | 界面与主题美化 | 提供 `amp-light` 等浅色/深色主题，并附带圆角输入框、按思考档位同步变色以及更紧凑的工具输出渲染（装完后可在 `/settings` → Theme 中切换）。 |
 
 ---
 
@@ -89,7 +90,7 @@ pi_install/
 ├── install.sh                   # 主安装脚本
 ├── profiles/
 │   ├── core.txt                 # 默认精简插件清单（5 个核心插件）
-│   └── full.txt                 # 完整进阶插件清单（10 个插件）
+│   └── full.txt                 # 完整进阶插件清单（11 个插件）
 ├── prompts/
 │   └── setup-subagents.md       # 发给 Pi 自动配置子 Agent 与边界的提示词
 └── templates/
@@ -105,6 +106,7 @@ pi
 # 在 Pi 交互界面中执行：
 # /login              配置模型认证
 # /reload             热重载已安装的扩展
+# /settings           切换主题（如 amp-light）与默认思考档位
 # /subagents-doctor   检查子 Agent 运行环境与配置状态
 ```
 
