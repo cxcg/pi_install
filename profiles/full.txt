@@ -1,0 +1,13 @@
+# 核心组件
+npm:pi-subagents
+npm:pi-rtk-optimizer
+npm:pi-web-access
+npm:pi-powerline-footer
+npm:@juicesharp/rpiv-todo
+
+# 进阶按需组件
+npm:pi-mcp-adapter
+npm:pi-lens
+npm:@ff-labs/pi-fff
+npm:@juicesharp/rpiv-ask-user-question
+npm:pi-memory
