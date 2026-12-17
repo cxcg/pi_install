@@ -3,5 +3,5 @@ npm:pi-subagents
 npm:pi-rtk-optimizer
 npm:pi-web-access
 npm:pi-powerline-footer
-npm:pi-sandbox-usage-status
+npm:pi-usage-lite
 npm:@juicesharp/rpiv-todo

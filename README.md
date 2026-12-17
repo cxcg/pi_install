@@ -30,7 +30,7 @@ curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | b
 curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash -s -- --dry-run
 ```
 
-> 安装脚本会自动在 `~/.pi/agent/settings.json` 中无损合并写入 `powerline.cache_read.format = "both"` 及 `custom:quotas`（`usage-bars`）第二行布局配置，状态栏默认同时显示缓存读取 token 数、命中率百分比以及 5h / 7d 订阅额度条。
+> 安装脚本会自动在 `~/.pi/agent/settings.json` 中无损合并写入 `powerline.cache_read.format = "both"`（不覆盖已有配置），状态栏默认同时显示缓存读取 token 数与命中率百分比；订阅额度由 `pi-usage-lite` 在窗口底部零配置独立渲染进度条。
 
 ---
 
@@ -52,7 +52,7 @@ Pi 默认仅内置 `read`、`write`、`edit`、`bash` 四个基础工具。本�
 
 ### 一、核心精简组合（`profiles/core.txt`，默认安装）
 
-适合日常主力开发，兼顾子 Agent 隔离、上下文压缩、联网查询、状态栏缓存/额度可视化，轻量且启动快。
+适合日常主力开发，兼顾子 Agent 隔离、上下文压缩、联网查询、状态栏缓存与底部进度条额度监控，轻量且启动快。
 
 | 插件条目（安装名） | 类别 | 核心功能说明 |
 | :--- | :--- | :--- |
@@ -60,7 +60,7 @@ Pi 默认仅内置 `read`、`write`、`edit`、`bash` 四个基础工具。本�
 | **`npm:pi-rtk-optimizer`** | 省 Token / 压输出 | 自动压缩冗长的终端命令输出和工具返回内容（如构建日志、测试刷屏、大段命令回显），避免单次命令快速撑爆上下文窗口，降低 token 消耗。 |
 | **`npm:pi-web-access`** | 联网与文档抓取 | 为 Pi 补齐联网搜索、网页正文抓取与 PDF 内容提取能力，方便直接查询最新文档、依赖变更日志或线上报错信息。 |
 | **`npm:pi-powerline-footer`** | 状态栏增强 | 替换默认底部栏为信息更丰富的 Powerline 风格状态栏，实时展示上下文窗口占用率、当前 Git 分支、模型与输出速率等关键指标；脚本默认将其 `cache_read.format` 设为 `both`，同时显示缓存 token 数与命中率百分比。 |
-| **`npm:pi-sandbox-usage-status`** | 订阅额度监控 | 获取当前订阅渠道（如 Codex / Kimi）的 5 小时与 7 天额度使用情况及重置倒计时；脚本默认通过 `usage-bars` 将其挂载到 `pi-powerline-footer` 第二行状态栏。 |
+| **`npm:pi-usage-lite`** | 订阅额度进度条 | 在输入框下方零配置常驻渲染一行带方块进度条的订阅额度组件，实时显示 5 小时与周额度百分比及重置倒计时，不与 `pi-powerline-footer` 冲突。 |
 | **`npm:@juicesharp/rpiv-todo`** | 任务管理组件 | 在界面底部挂载常驻任务列表小组件，直观跟踪多步骤拆解任务的执行进度与完成状态，适合中长程开发与排错任务。 |
 
 ### 二、完整进阶组合（`profiles/full.txt`，追加安装）
