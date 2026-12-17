@@ -85,13 +85,15 @@ Pi 默认仅内置 `read`、`write`、`edit`、`bash` 四个基础工具。本�
 
 ```text
 pi_install/
-├── README.md              # 使用说明、参数文档与插件功能详解
-├── install.sh             # 主安装脚本
+├── README.md                    # 使用说明、参数文档与插件功能详解
+├── install.sh                   # 主安装脚本
 ├── profiles/
-│   ├── core.txt           # 默认精简插件清单（5 个核心插件）
-│   └── full.txt           # 完整进阶插件清单（10 个插件）
+│   ├── core.txt                 # 默认精简插件清单（5 个核心插件）
+│   └── full.txt                 # 完整进阶插件清单（10 个插件）
+├── prompts/
+│   └── setup-subagents.md       # 发给 Pi 自动配置子 Agent 与边界的提示词
 └── templates/
-    └── AGENTS.md          # 全局子 Agent 职责与只读边界模板
+    └── AGENTS.md                # 全局子 Agent 职责与只读边界模板
 ```
 
 ---
@@ -105,3 +107,7 @@ pi
 # /reload             热重载已安装的扩展
 # /subagents-doctor   检查子 Agent 运行环境与配置状态
 ```
+
+### 让 Pi 自动配置子 Agent
+
+打开 [`prompts/setup-subagents.md`](prompts/setup-subagents.md) 复制提示词发给 Pi，即可自动探测可用模型并生成 `~/.pi/agent/agents/explore.md`、`log-checker.md` 及全局 `AGENTS.md`。
