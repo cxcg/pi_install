@@ -11,4 +11,4 @@ npm:pi-lens
 npm:@ff-labs/pi-fff
 npm:@juicesharp/rpiv-ask-user-question
 npm:pi-memory
-npm:amp-themes
+npm:pi-themes
