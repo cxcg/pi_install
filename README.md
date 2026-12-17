@@ -30,6 +30,8 @@ curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | b
 curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash -s -- --dry-run
 ```
 
+> 安装脚本会自动在 `~/.pi/agent/settings.json` 中合并写入 `powerline.cache_read.format = "both"`（不覆盖已有配置），让状态栏默认同时显示缓存读取 token 数与命中率百分比。
+
 ---
 
 ## 脚本参数
@@ -57,7 +59,7 @@ Pi 默认仅内置 `read`、`write`、`edit`、`bash` 四个基础工具。本�
 | **`npm:pi-subagents`** | 子 Agent 调度 | 补齐子 Agent 委派与多 Agent 编排能力。可将查日志、看显存、跨文件检索等高噪声只读任务下放给轻量模型子 Agent，与高阶主 Agent 隔离上下文；可配合 `--sync-agents` 同步全局分工规范。 |
 | **`npm:pi-rtk-optimizer`** | 省 Token / 压输出 | 自动压缩冗长的终端命令输出和工具返回内容（如构建日志、测试刷屏、大段命令回显），避免单次命令快速撑爆上下文窗口，降低 token 消耗。 |
 | **`npm:pi-web-access`** | 联网与文档抓取 | 为 Pi 补齐联网搜索、网页正文抓取与 PDF 内容提取能力，方便直接查询最新文档、依赖变更日志或线上报错信息。 |
-| **`npm:pi-powerline-footer`** | 状态栏增强 | 替换默认底部栏为信息更丰富的 Powerline 风格状态栏，实时展示上下文窗口占用率、当前 Git 分支、模型与输出速率等关键指标，便于把控对话长度与成本。 |
+| **`npm:pi-powerline-footer`** | 状态栏增强 | 替换默认底部栏为信息更丰富的 Powerline 风格状态栏，实时展示上下文窗口占用率、当前 Git 分支、模型与输出速率等关键指标；脚本默认将其 `cache_read.format` 设为 `both`，同时显示缓存 token 数与命中率百分比。 |
 | **`npm:@juicesharp/rpiv-todo`** | 任务管理组件 | 在界面底部挂载常驻任务列表小组件，直观跟踪多步骤拆解任务的执行进度与完成状态，适合中长程开发与排错任务。 |
 
 ### 二、完整进阶组合（`profiles/full.txt`，追加安装）

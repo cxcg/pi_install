@@ -37,6 +37,75 @@ run_cmd() {
   fi
 }
 
+configure_powerline_cache_format() {
+  local settings_dir="$HOME/.pi/agent"
+  local settings_file="${settings_dir}/settings.json"
+  echo "==> 配置 Powerline 缓存显示模式为 both (${settings_file})"
+
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "[DRY-RUN] 合并写入 ${settings_file}: powerline.cache_read.format = \"both\""
+    return 0
+  fi
+
+  mkdir -p "$settings_dir"
+
+  if command -v node >/dev/null 2>&1; then
+    node -e '
+      const fs = require("fs");
+      const file = process.argv[1];
+      let data = {};
+      if (fs.existsSync(file)) {
+        try {
+          const raw = fs.readFileSync(file, "utf8").trim();
+          if (raw) data = JSON.parse(raw);
+        } catch (e) {
+          console.error("[WARN] 无法解析现有 settings.json，跳过自动修改:", e.message);
+          process.exit(0);
+        }
+      }
+      data.powerline = (data.powerline && typeof data.powerline === "object") ? data.powerline : {};
+      data.powerline.cache_read = (data.powerline.cache_read && typeof data.powerline.cache_read === "object") ? data.powerline.cache_read : {};
+      data.powerline.cache_read.format = "both";
+      fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n", "utf8");
+    ' "$settings_file"
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 - "$settings_file" <<'PY'
+import json, os, sys
+path = sys.argv[1]
+data = {}
+if os.path.exists(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            raw = f.read().strip()
+            if raw:
+                data = json.loads(raw)
+    except Exception as e:
+        print(f"[WARN] 无法解析现有 settings.json，跳过自动修改: {e}", file=sys.stderr)
+        sys.exit(0)
+if not isinstance(data.get("powerline"), dict):
+    data["powerline"] = {}
+if not isinstance(data["powerline"].get("cache_read"), dict):
+    data["powerline"]["cache_read"] = {}
+data["powerline"]["cache_read"]["format"] = "both"
+with open(path, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2, ensure_ascii=False)
+    f.write("\n")
+PY
+  elif [[ ! -f "$settings_file" ]]; then
+    cat > "$settings_file" <<'EOF'
+{
+  "powerline": {
+    "cache_read": {
+      "format": "both"
+    }
+  }
+}
+EOF
+  else
+    echo "[WARN] 未找到 node 或 python3，跳过自动合并 ${settings_file}，请手动设置 powerline.cache_read.format = \"both\"。" >&2
+  fi
+}
+
 # 1. 基础依赖检查
 command -v curl >/dev/null 2>&1 || { echo "[ERR] 需要先安装 curl" >&2; exit 1; }
 
@@ -80,7 +149,10 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   fi
 done <<< "$PKG_LIST"
 
-# 5. 可选：同步全局 AGENTS.md（自动备份旧文件）
+# 5. 默认配置 Powerline 缓存命中显示为 both（tokens + 百分比）
+configure_powerline_cache_format
+
+# 6. 可选：同步全局 AGENTS.md（自动备份旧文件）
 if [[ "$SYNC_AGENTS" -eq 1 ]]; then
   TARGET_DIR="$HOME/.pi/agent"
   TARGET_FILE="${TARGET_DIR}/AGENTS.md"
@@ -94,7 +166,7 @@ if [[ "$SYNC_AGENTS" -eq 1 ]]; then
   run_cmd curl -fsSL "${REPO_RAW_BASE}/templates/AGENTS.md" -o "$TARGET_FILE"
 fi
 
-# 6. 汇总结果
+# 7. 汇总结果
 echo ""
 echo "========================================"
 if [[ ${#FAILED_PKGS[@]} -eq 0 ]]; then
