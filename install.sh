@@ -37,13 +37,13 @@ run_cmd() {
   fi
 }
 
-configure_powerline_cache_format() {
+configure_powerline_settings() {
   local settings_dir="$HOME/.pi/agent"
   local settings_file="${settings_dir}/settings.json"
-  echo "==> 配置 Powerline 缓存显示模式为 both (${settings_file})"
+  echo "==> 配置 Powerline 缓存显示模式（both）与第二行额度条 (${settings_file})"
 
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    echo "[DRY-RUN] 合并写入 ${settings_file}: powerline.cache_read.format = \"both\""
+    echo "[DRY-RUN] 合并写入 ${settings_file}: powerline.cache_read.format = \"both\", powerline.layout.secondary += \"custom:quotas\", powerline.customItems += usage-bars"
     return 0
   fi
 
@@ -66,6 +66,22 @@ configure_powerline_cache_format() {
       data.powerline = (data.powerline && typeof data.powerline === "object") ? data.powerline : {};
       data.powerline.cache_read = (data.powerline.cache_read && typeof data.powerline.cache_read === "object") ? data.powerline.cache_read : {};
       data.powerline.cache_read.format = "both";
+
+      data.powerline.layout = (data.powerline.layout && typeof data.powerline.layout === "object") ? data.powerline.layout : {};
+      const secondary = Array.isArray(data.powerline.layout.secondary) ? data.powerline.layout.secondary : [];
+      if (!secondary.includes("custom:quotas")) secondary.push("custom:quotas");
+      data.powerline.layout.secondary = secondary;
+
+      const customItems = Array.isArray(data.powerline.customItems) ? data.powerline.customItems : [];
+      const quotaItem = { id: "quotas", statusKey: "usage-bars", position: "secondary" };
+      const idx = customItems.findIndex(item => item && typeof item === "object" && item.id === "quotas");
+      if (idx >= 0) {
+        customItems[idx] = { ...customItems[idx], ...quotaItem };
+      } else {
+        customItems.push(quotaItem);
+      }
+      data.powerline.customItems = customItems;
+
       fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n", "utf8");
     ' "$settings_file"
   elif command -v python3 >/dev/null 2>&1; then
@@ -84,9 +100,32 @@ if os.path.exists(path):
         sys.exit(0)
 if not isinstance(data.get("powerline"), dict):
     data["powerline"] = {}
-if not isinstance(data["powerline"].get("cache_read"), dict):
-    data["powerline"]["cache_read"] = {}
-data["powerline"]["cache_read"]["format"] = "both"
+pl = data["powerline"]
+if not isinstance(pl.get("cache_read"), dict):
+    pl["cache_read"] = {}
+pl["cache_read"]["format"] = "both"
+
+if not isinstance(pl.get("layout"), dict):
+    pl["layout"] = {}
+secondary = pl["layout"].get("secondary")
+if not isinstance(secondary, list):
+    secondary = []
+if "custom:quotas" not in secondary:
+    secondary.append("custom:quotas")
+pl["layout"]["secondary"] = secondary
+
+custom_items = pl.get("customItems")
+if not isinstance(custom_items, list):
+    custom_items = []
+quota_item = {"id": "quotas", "statusKey": "usage-bars", "position": "secondary"}
+for i, item in enumerate(custom_items):
+    if isinstance(item, dict) and item.get("id") == "quotas":
+        custom_items[i] = {**item, **quota_item}
+        break
+else:
+    custom_items.append(quota_item)
+pl["customItems"] = custom_items
+
 with open(path, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2, ensure_ascii=False)
     f.write("\n")
@@ -97,12 +136,24 @@ PY
   "powerline": {
     "cache_read": {
       "format": "both"
-    }
+    },
+    "layout": {
+      "secondary": [
+        "custom:quotas"
+      ]
+    },
+    "customItems": [
+      {
+        "id": "quotas",
+        "statusKey": "usage-bars",
+        "position": "secondary"
+      }
+    ]
   }
 }
 EOF
   else
-    echo "[WARN] 未找到 node 或 python3，跳过自动合并 ${settings_file}，请手动设置 powerline.cache_read.format = \"both\"。" >&2
+    echo "[WARN] 未找到 node 或 python3，跳过自动合并 ${settings_file}，请手动配置 powerline.cache_read.format 与 custom:quotas。" >&2
   fi
 }
 
@@ -149,8 +200,8 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   fi
 done <<< "$PKG_LIST"
 
-# 5. 默认配置 Powerline 缓存命中显示为 both（tokens + 百分比）
-configure_powerline_cache_format
+# 5. 默认配置 Powerline 缓存命中显示（both）与第二行订阅额度条（usage-bars）
+configure_powerline_settings
 
 # 6. 可选：同步全局 AGENTS.md（自动备份旧文件）
 if [[ "$SYNC_AGENTS" -eq 1 ]]; then

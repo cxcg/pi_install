@@ -6,13 +6,13 @@
 
 ## 一键安装
 
-**1. 默认安装（核心精简组合 `core`，5 个插件）：**
+**1. 默认安装（核心精简组合 `core`，6 个插件）：**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash
 ```
 
-**2. 完整安装 + 同步全局 `AGENTS.md`（`full`，11 个插件）：**
+**2. 完整安装 + 同步全局 `AGENTS.md`（`full`，12 个插件）：**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash -s -- --profile full --sync-agents
@@ -30,7 +30,7 @@ curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | b
 curl -fsSL https://raw.githubusercontent.com/cxcg/pi_install/main/install.sh | bash -s -- --dry-run
 ```
 
-> 安装脚本会自动在 `~/.pi/agent/settings.json` 中合并写入 `powerline.cache_read.format = "both"`（不覆盖已有配置），让状态栏默认同时显示缓存读取 token 数与命中率百分比。
+> 安装脚本会自动在 `~/.pi/agent/settings.json` 中无损合并写入 `powerline.cache_read.format = "both"` 及 `custom:quotas`（`usage-bars`）第二行布局配置，状态栏默认同时显示缓存读取 token 数、命中率百分比以及 5h / 7d 订阅额度条。
 
 ---
 
@@ -52,7 +52,7 @@ Pi 默认仅内置 `read`、`write`、`edit`、`bash` 四个基础工具。本�
 
 ### 一、核心精简组合（`profiles/core.txt`，默认安装）
 
-适合日常主力开发，兼顾子 Agent 隔离、上下文压缩、联网查询与界面状态可视化，轻量且启动快。
+适合日常主力开发，兼顾子 Agent 隔离、上下文压缩、联网查询、状态栏缓存/额度可视化，轻量且启动快。
 
 | 插件条目（安装名） | 类别 | 核心功能说明 |
 | :--- | :--- | :--- |
@@ -60,11 +60,12 @@ Pi 默认仅内置 `read`、`write`、`edit`、`bash` 四个基础工具。本�
 | **`npm:pi-rtk-optimizer`** | 省 Token / 压输出 | 自动压缩冗长的终端命令输出和工具返回内容（如构建日志、测试刷屏、大段命令回显），避免单次命令快速撑爆上下文窗口，降低 token 消耗。 |
 | **`npm:pi-web-access`** | 联网与文档抓取 | 为 Pi 补齐联网搜索、网页正文抓取与 PDF 内容提取能力，方便直接查询最新文档、依赖变更日志或线上报错信息。 |
 | **`npm:pi-powerline-footer`** | 状态栏增强 | 替换默认底部栏为信息更丰富的 Powerline 风格状态栏，实时展示上下文窗口占用率、当前 Git 分支、模型与输出速率等关键指标；脚本默认将其 `cache_read.format` 设为 `both`，同时显示缓存 token 数与命中率百分比。 |
+| **`npm:pi-sandbox-usage-status`** | 订阅额度监控 | 获取当前订阅渠道（如 Codex / Kimi）的 5 小时与 7 天额度使用情况及重置倒计时；脚本默认通过 `usage-bars` 将其挂载到 `pi-powerline-footer` 第二行状态栏。 |
 | **`npm:@juicesharp/rpiv-todo`** | 任务管理组件 | 在界面底部挂载常驻任务列表小组件，直观跟踪多步骤拆解任务的执行进度与完成状态，适合中长程开发与排错任务。 |
 
 ### 二、完整进阶组合（`profiles/full.txt`，追加安装）
 
-包含 `core.txt` 的全部 5 个核心插件，并额外安装以下 6 个进阶扩展（共 11 个），适合大型代码库、重度 MCP 工具链、跨会话长期项目与主题配色需求。
+包含 `core.txt` 的全部 6 个核心插件，并额外安装以下 6 个进阶扩展（共 12 个），适合大型代码库、重度 MCP 工具链、跨会话长期项目与主题配色需求。
 
 | 插件条目（安装名） | 类别 | 核心功能说明 |
 | :--- | :--- | :--- |
@@ -91,8 +92,8 @@ pi_install/
 ├── README.md                    # 使用说明、参数文档与插件功能详解
 ├── install.sh                   # 主安装脚本
 ├── profiles/
-│   ├── core.txt                 # 默认精简插件清单（5 个核心插件）
-│   └── full.txt                 # 完整进阶插件清单（11 个插件）
+│   ├── core.txt                 # 默认精简插件清单（6 个核心插件）
+│   └── full.txt                 # 完整进阶插件清单（12 个插件）
 ├── prompts/
 │   └── setup-subagents.md       # 发给 Pi 自动配置子 Agent 与边界的提示词
 └── templates/
